@@ -61,7 +61,8 @@ module.exports = async (req, res) => {
     });
   } catch (err) {
     console.error('Falha no SMTP:', err.code, err.responseCode);
-    return reply(502, false, FALHA);
+    // code: só o tipo do erro (ex.: EAUTH-535), para diagnosticar sem abrir os logs
+    return res.status(502).json({ success: false, message: FALHA, code: `${err.code}-${err.responseCode || ''}` });
   }
   return reply(200, true, 'Sua mensagem foi enviada com sucesso! Nossa equipe entrará em contato em breve.');
 };
