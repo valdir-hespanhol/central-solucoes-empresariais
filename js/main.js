@@ -393,6 +393,14 @@ const initCentralApp = () => {
         form.appendChild(honeypot);
       }
 
+      const submit = form.querySelector('button[type="submit"]');
+      submit?.insertAdjacentHTML('beforebegin', `
+        <div class="form-privacy">
+          <label><input type="checkbox" name="novidades"> Quero receber novidades e ofertas da Central (opcional)</label>
+          <p>Ao enviar, você declara ciência da <a href="politica-de-privacidade.html" target="_blank">Política de Privacidade</a>.</p>
+        </div>
+      `);
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
@@ -441,6 +449,7 @@ const initCentralApp = () => {
             servico,
             mensagem,
             origem: `${document.title} (${window.location.pathname.split('/').pop() || 'index.html'})`,
+            novidades: form.querySelector('input[name="novidades"]')?.checked || false,
             b_website: honeypotVal
           };
 
@@ -505,246 +514,36 @@ const initCentralApp = () => {
   }
 
   // =========================================================================
-  // 12. SISTEMA DE CONSENTIMENTO DE COOKIES (LGPD COMPLIANT)
+  // 12. AVISO DE COOKIES E PRIVACIDADE (o site não usa estatística nem publicidade)
   // =========================================================================
   const COOKIE_STORAGE_KEY = 'central_cookie_consent_v1';
 
-  function createCookieElements() {
-    if (document.getElementById('cookieBanner')) return;
+  function initCookieNotice() {
+    try { if (localStorage.getItem(COOKIE_STORAGE_KEY)) return; } catch (e) { /* sem armazenamento: mostra o aviso */ }
 
-    // 1. Banner Flutuante
     const banner = document.createElement('div');
-    banner.id = 'cookieBanner';
     banner.className = 'cookie-consent-banner';
     banner.setAttribute('role', 'dialog');
-    banner.setAttribute('aria-modal', 'false');
     banner.setAttribute('aria-label', 'Aviso de Privacidade e Cookies');
     banner.innerHTML = `
-      <div class="cookie-header">
-        <div class="cookie-title-wrap">
-          <svg class="cookie-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/>
-            <path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 13v.01"/>
-          </svg>
-          <h3 class="cookie-title">Privacidade & Cookies</h3>
-        </div>
-        <button class="cookie-close-btn" id="cookieCloseBtn" aria-label="Fechar aviso de cookies">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
       <p class="cookie-text">
-        Utilizamos cookies e tecnologias essenciais para garantir o correto funcionamento do site, aprimorar a sua experiência e oferecer conteúdos estratégicos, em conformidade com a <strong>LGPD</strong>.
+        Não usamos cookies de publicidade nem de estatística. O site guarda no seu navegador apenas o necessário para funcionar.
+        O mapa da página de contato é do Google e pode gravar cookies próprios.
+        <a href="politica-de-cookies.html">Saiba mais</a>.
       </p>
       <div class="cookie-actions">
-        <button class="cookie-btn-primary" id="cookieAcceptAll">Aceitar Todos</button>
-        <button class="cookie-btn-secondary" id="cookieAcceptNecessary">Apenas Necessários</button>
-        <button class="cookie-btn-settings" id="cookieOpenSettings">Personalizar Preferências</button>
+        <button type="button" class="cookie-btn-primary">Entendi</button>
       </div>
     `;
     document.body.appendChild(banner);
-
-    // 2. Modal de Preferências
-    const modal = document.createElement('div');
-    modal.id = 'cookieModalOverlay';
-    modal.className = 'cookie-modal-overlay';
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-labelledby', 'cookieModalTitle');
-    modal.innerHTML = `
-      <div class="cookie-modal">
-        <div class="cookie-modal-header">
-          <h3 id="cookieModalTitle">
-            <svg class="cookie-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
-            Preferências de Privacidade & Cookies
-          </h3>
-          <button class="cookie-close-btn" id="cookieModalCloseBtn" aria-label="Fechar modal">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-        <div class="cookie-modal-body">
-          <p class="cookie-modal-intro">
-            Você pode personalizar suas preferências de cookies a qualquer momento. Os cookies necessários são imprescindíveis para o funcionamento seguro da plataforma.
-          </p>
-
-          <div class="cookie-category-item">
-            <div class="cookie-category-top">
-              <h4 class="cookie-category-title">Necessários & Segurança</h4>
-              <span class="cookie-status-badge">Sempre Ativos</span>
-            </div>
-            <p class="cookie-category-desc">
-              Garantem funcionalidades vitais como navegação protegida, envio de formulários e integridade do sistema.
-            </p>
-          </div>
-
-          <div class="cookie-category-item">
-            <div class="cookie-category-top">
-              <h4 class="cookie-category-title">Estatísticas & Desempenho</h4>
-              <label class="cookie-switch" aria-label="Permitir cookies estatísticos">
-                <input type="checkbox" id="cookieOptAnalytics" checked>
-                <span class="cookie-slider"></span>
-              </label>
-            </div>
-            <p class="cookie-category-desc">
-              Permitem analisar anonimamente o volume e comportamento de navegação para aprimorarmos continuamente nossa plataforma.
-            </p>
-          </div>
-
-          <div class="cookie-category-item">
-            <div class="cookie-category-top">
-              <h4 class="cookie-category-title">Comunicação & Personalização</h4>
-              <label class="cookie-switch" aria-label="Permitir cookies de marketing e comunicação">
-                <input type="checkbox" id="cookieOptMarketing">
-                <span class="cookie-slider"></span>
-              </label>
-            </div>
-            <p class="cookie-category-desc">
-              Facilitam a conexão imediata com nossos canais de consultoria (como WhatsApp) e conteúdos adaptados às necessidades da sua empresa.
-            </p>
-          </div>
-        </div>
-        <div class="cookie-modal-footer">
-          <button class="cookie-btn-secondary" id="cookieSavePreferences">Salvar Escolhas</button>
-          <button class="cookie-btn-primary" id="cookieModalAcceptAll">Aceitar Todos</button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(modal);
-
-    // Bind events
-    setupCookieEvents(banner, modal);
-  }
-
-  function setupCookieEvents(banner, modal) {
-    const btnAcceptAll = document.getElementById('cookieAcceptAll');
-    const btnAcceptNec = document.getElementById('cookieAcceptNecessary');
-    const btnSettings = document.getElementById('cookieOpenSettings');
-    const btnClose = document.getElementById('cookieCloseBtn');
-    const btnModalClose = document.getElementById('cookieModalCloseBtn');
-    const btnSavePref = document.getElementById('cookieSavePreferences');
-    const btnModalAcceptAll = document.getElementById('cookieModalAcceptAll');
-    const chkAnalytics = document.getElementById('cookieOptAnalytics');
-    const chkMarketing = document.getElementById('cookieOptMarketing');
-
-    function saveConsent(data) {
-      const consentPayload = {
-        necessary: true,
-        analytics: Boolean(data.analytics),
-        marketing: Boolean(data.marketing),
-        timestamp: new Date().toISOString()
-      };
-      try {
-        localStorage.setItem(COOKIE_STORAGE_KEY, JSON.stringify(consentPayload));
-      } catch (e) {
-        console.warn('LocalStorage inacessível para cookies', e);
-      }
-      banner.classList.remove('show');
-      modal.classList.remove('open');
-      window.dispatchEvent(new CustomEvent('cookieConsentUpdated', { detail: consentPayload }));
-    }
-
-    btnAcceptAll?.addEventListener('click', () => {
-      saveConsent({ analytics: true, marketing: true });
-    });
-
-    btnAcceptNec?.addEventListener('click', () => {
-      saveConsent({ analytics: false, marketing: false });
-    });
-
-    btnSettings?.addEventListener('click', () => {
-      const stored = getSavedConsent();
-      if (stored) {
-        if (chkAnalytics) chkAnalytics.checked = stored.analytics;
-        if (chkMarketing) chkMarketing.checked = stored.marketing;
-      }
-      modal.classList.add('open');
-    });
-
-    btnClose?.addEventListener('click', () => {
+    banner.querySelector('button').addEventListener('click', () => {
+      try { localStorage.setItem(COOKIE_STORAGE_KEY, 'visto'); } catch (e) { /* ignora */ }
       banner.classList.remove('show');
     });
-
-    btnModalClose?.addEventListener('click', () => {
-      modal.classList.remove('open');
-    });
-
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        modal.classList.remove('open');
-      }
-    });
-
-    btnSavePref?.addEventListener('click', () => {
-      saveConsent({
-        analytics: chkAnalytics ? chkAnalytics.checked : false,
-        marketing: chkMarketing ? chkMarketing.checked : false
-      });
-    });
-
-    btnModalAcceptAll?.addEventListener('click', () => {
-      if (chkAnalytics) chkAnalytics.checked = true;
-      if (chkMarketing) chkMarketing.checked = true;
-      saveConsent({ analytics: true, marketing: true });
-    });
+    setTimeout(() => banner.classList.add('show'), 700);
   }
 
-  function getSavedConsent() {
-    try {
-      const item = localStorage.getItem(COOKIE_STORAGE_KEY);
-      return item ? JSON.parse(item) : null;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function initCookieConsent() {
-    createCookieElements();
-    const consent = getSavedConsent();
-    const banner = document.getElementById('cookieBanner');
-
-    // Se ainda não houver consentimento registrado, exibe o banner com transição suave
-    if (!consent && banner) {
-      setTimeout(() => {
-        banner.classList.add('show');
-      }, 700);
-    }
-
-    // Gatilhos adicionais: qualquer link ou botão com a classe .open-cookie-settings ou atributo [data-cookie-trigger]
-    document.querySelectorAll('.open-cookie-settings, [data-cookie-trigger]').forEach(trigger => {
-      trigger.addEventListener('click', (e) => {
-        e.preventDefault();
-        const modal = document.getElementById('cookieModalOverlay');
-        const stored = getSavedConsent();
-        const chkAnalytics = document.getElementById('cookieOptAnalytics');
-        const chkMarketing = document.getElementById('cookieOptMarketing');
-
-        if (stored) {
-          if (chkAnalytics) chkAnalytics.checked = stored.analytics;
-          if (chkMarketing) chkMarketing.checked = stored.marketing;
-        }
-        if (modal) modal.classList.add('open');
-      });
-    });
-
-    // Expor API global
-    window.CentralCookies = {
-      openSettings: () => {
-        const modal = document.getElementById('cookieModalOverlay');
-        if (modal) modal.classList.add('open');
-      },
-      getConsent: getSavedConsent
-    };
-  }
-
-  // Inicializa o sistema de cookies
-  initCookieConsent();
+  initCookieNotice();
 
   // =========================================================================
   // 17. MODAIS INTERATIVOS DE PASSO A PASSO (TROCAR CONTADOR & ABRIR EMPRESA)

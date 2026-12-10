@@ -163,4 +163,14 @@
       <image:title>Gestão Contábil para Médicos e Clínicas | Central</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://soucentral.com.br/politica-de-privacidade</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>yearly</changefreq>
+  </url>
+  <url>
+    <loc>https://soucentral.com.br/politica-de-cookies</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>yearly</changefreq>
+  </url>
 </urlset>

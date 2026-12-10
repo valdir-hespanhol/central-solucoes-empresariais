@@ -54,6 +54,7 @@ module.exports = async (req, res) => {
         `Telefone/WhatsApp: ${telefone}`,
         `Serviço de interesse: ${servico}`,
         `Origem: ${linha('origem')}`,
+        `Aceita receber novidades: ${body.novidades === true ? 'Sim' : 'Não'}`,
         '',
         'Mensagem:',
         campo('mensagem', 5000) || 'Nenhuma observação adicional enviada.'
