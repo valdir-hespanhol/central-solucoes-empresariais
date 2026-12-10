@@ -30,7 +30,7 @@ module.exports = async (req, res) => {
     return reply(503, false, FALHA);
   }
 
-  const port = Number(process.env.SMTP_PORT || 465);
+  const port = Number(process.env.SMTP_PORT || 587);
   const transport = nodemailer.createTransport({
     host: process.env.SMTP_HOST || 'smtpi.kinghost.net',
     port,
