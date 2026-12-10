@@ -132,7 +132,6 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="blog-featured-card" data-reveal="fade-up">
             <div class="blog-featured-img-wrap">
               <img src="${featured.image || 'Hero 01.jpg'}" alt="${featured.title}">
-              <span class="blog-featured-badge">Destaque</span>
             </div>
             <div class="blog-featured-content">
               <div class="blog-meta-row">

@@ -106,3 +106,7 @@ php -S localhost:8080
 
 &copy; 2026 Central Soluções Empresariais. Todos os direitos reservados.
 Desenvolvido com excelência técnica e foco em resultados.
+
+## Formulários de contato
+
+`api/contact.js` envia para contato@soucentral.com.br pelo SMTP da KingHost. Defina `SMTP_PASSWORD` (senha da caixa) em Vercel > Settings > Environment Variables e faça um novo deploy.

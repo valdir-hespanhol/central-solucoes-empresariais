@@ -337,6 +337,11 @@ const initCentralApp = () => {
         id: 'abrirEmpresaForm',
         fields: { nome: 'ae-nome', empresa: 'ae-empresa', email: 'ae-email', telefone: 'ae-telefone', servico: 'ae-servico', mensagem: 'ae-mensagem' },
         defaultServico: 'Quero Abrir uma Empresa'
+      },
+      {
+        id: 'specialtyForm',
+        fields: { nome: 'sp-nome', empresa: 'sp-empresa', email: 'sp-email', telefone: 'sp-telefone', servico: 'sp-servico', mensagem: 'sp-mensagem' },
+        defaultServico: 'Especialidades'
       }
     ];
 
@@ -439,7 +444,7 @@ const initCentralApp = () => {
             b_website: honeypotVal
           };
 
-          const response = await fetch('api/contact.php', {
+          const response = await fetch('/api/contact', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -473,7 +478,7 @@ const initCentralApp = () => {
           showFormFeedback(
             form,
             'Não foi possível enviar pelo formulário',
-            (err && err.message) ? err.message : 'Houve uma oscilação na conexão. Você também pode falar conosco diretamente pelo telefone (19) 3894-4657 ou via WhatsApp.',
+            (err && err.message) ? err.message : 'Houve uma oscilação na conexão. Você também pode falar conosco diretamente pelo WhatsApp (19) 3834-4525.',
             'error'
           );
           if (submitBtn) {
